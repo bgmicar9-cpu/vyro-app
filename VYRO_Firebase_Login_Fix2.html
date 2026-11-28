@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<title>VYRO — Firebase Ready</title>
+<style>
+:root{--bg:#101114;--panel:#191b20;--panel2:#22252c;--line:#30333b;--text:#f5f6f8;--muted:#9da3ae;--pink:#ff426d;--green:#58d6a2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:12px 15px;background:var(--pink);color:white;font-weight:700;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+header{position:sticky;top:0;z-index:5;background:#101114ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 17px;display:flex;align-items:center;justify-content:space-between}header strong{font-size:22px;letter-spacing:2px}header small{color:var(--muted)}
+main{max-width:720px;margin:auto;padding:16px 14px 90px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}.muted{color:var(--muted)}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+input,textarea{width:100%;padding:13px 14px;margin:6px 0 10px;background:#111318;border:1px solid var(--line);border-radius:12px;color:var(--text);outline:none}textarea{min-height:85px;resize:vertical}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.status{padding:10px 12px;border-radius:12px;background:#252830;color:#c9ced7;font-size:13px;margin:10px 0}.status.ok{color:var(--green)}.status.warn{color:#ffd18a}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#15171bed;border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:9px 8px calc(9px + env(safe-area-inset-bottom))}nav button{background:transparent;color:var(--muted);padding:10px 13px;font-size:13px}nav button.active{color:white;background:var(--panel2)}
+.hidden{display:none!important}.post{border-top:1px solid var(--line);padding:13px 0}.post:first-child{border:0}.post img,.post video{width:100%;max-height:440px;object-fit:cover;border-radius:14px;margin-top:8px}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#292c34;color:#cbd0d8;font-size:11px;margin-left:6px}
+#messages{height:260px;overflow:auto;background:#111318;border-radius:12px;padding:10px;margin:8px 0}.bubble{max-width:85%;padding:9px 12px;border-radius:13px;background:#292c34;margin:6px 0;overflow-wrap:anywhere}.bubble.mine{margin-left:auto;background:#713044}
+footer{font-size:12px;color:var(--muted);text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<header><div><strong>VYRO</strong><div><small>Connect • Create • Share</small></div></div><small id="userLabel">Guest mode</small></header>
+<main>
+<section id="setup" class="card">
+<h2>Connect your Firebase project</h2>
+<p class="muted">Your VYRO Firebase configuration is prefilled. Connect it to enable Firebase email accounts and text posts. Photo/video cloud uploads are not enabled yet.</p>
+<div id="configStatus" class="status warn">VYRO Firebase config is filled in. Tap Connect Firebase.</div>
+<label class="muted">Firebase Web Config (paste the object from Firebase Console)</label>
+<textarea id="configInput" spellcheck="false">{
+  "apiKey": "AIzaSyB9WI8AMkQQIJtGilC7JNqe_avAPvREZ3o",
+  "authDomain": "vyro-c69e4.firebaseapp.com",
+  "projectId": "vyro-c69e4",
+  "storageBucket": "vyro-c69e4.firebasestorage.app",
+  "messagingSenderId": "547988439204",
+  "appId": "1:547988439204:web:8b40c9415f6d45c4366631",
+  "measurementId": "G-20RTVC382Y"
+}</textarea>
+<div class="row"><button id="connectBtn">Connect Firebase</button><button class="secondary" id="demoBtn">Use local demo</button></div>
+<p class="muted">Firebase Console → Project settings → General → Your apps → Web app → SDK setup → Config.</p>
+</section>
+
+<section id="auth" class="card">
+<h2>Welcome to VYRO</h2>
+<input id="email" type="email" autocomplete="email" placeholder="Email address">
+<input id="password" type="password" autocomplete="current-password" placeholder="Password (6+ characters)">
+<div class="row"><button id="signupBtn">Create account</button><button class="secondary" id="loginBtn">Log in</button></div>
+<div class="row"><button id="resetBtn" class="secondary" type="button">Forgot password? Send reset email</button></div>
+<div id="authStatus" class="status">Connect Firebase or choose local demo to continue.</div>
+<button id="logoutBtn" class="secondary hidden">Log out</button>
+</section>
+
+<section id="feed" class="hidden">
+<div class="card">
+<h2>Create a post</h2>
+<textarea id="postText" placeholder="What's happening?"></textarea>
+<input id="postMedia" type="file" accept="image/*,video/*">
+<button id="publishBtn">Publish post</button>
+<div id="postStatus" class="status">Posts are visible in this demo session or to users allowed by your Firestore rules.</div>
+</div>
+<div class="card"><h2>Community feed</h2><div id="posts"><p class="muted">No posts yet. Be the first to share something.</p></div></div>
+</section>
+
+<section id="chat" class="card hidden">
+<h2>Direct messages <span class="pill">starter</span></h2>
+<p class="muted">For a real conversation, enter the other user's Firebase Authentication UID. Both users must be signed in and your Firestore rules must allow the conversation.</p>
+<input id="recipient" placeholder="Friend's Firebase UID">
+<div id="messages"><p class="muted">Choose a conversation to load messages.</p></div>
+<div class="row"><input id="messageInput" placeholder="Write a message"><button id="sendBtn">Send</button></div>
+<div id="chatStatus" class="status">Chat is available after Firebase connection and sign-in.</div>
+</section>
+
+<section id="profile" class="card hidden">
+<h2>Your profile</h2><p id="profileInfo" class="muted">Sign in to see your account details.</p>
+<p class="muted">This starter currently supports Firebase Authentication and text posts in Cloud Firestore. Cloud photo/video uploads are not enabled in this project yet; Stories, Reels, follows, notifications, reporting, and production moderation still need implementation and security review.</p>
+</section>
+<footer>VYRO preview • Keep your Firebase security rules locked down before sharing publicly.</footer>
+</main>
+<nav>
+<button class="active" data-tab="feed">Home</button><button data-tab="chat">Inbox</button><button data-tab="profile">Profile</button><button data-tab="setup">Setup</button>
+</nav>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+
+let app=null,auth=null,db=null,user=null,mode="none",stopPosts=null,stopChat=null;
+const $=id=>document.getElementById(id);
+const say=(id,msg,kind="")=>{const el=$(id);el.textContent=msg;el.className="status "+kind};
+function showTab(tab){["feed","chat","profile","setup"].forEach(x=>$(x).classList.toggle("hidden",x!==tab));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function updateUI(){const signed=!!user;$("userLabel").textContent=user?(user.email||"VYRO member"):"Guest mode";$("logoutBtn").classList.toggle("hidden",!signed);$("profileInfo").textContent=user?`Email: ${user.email||"—"}\nUID: ${user.uid}\nMode: ${mode}`:"Sign in to see your account details.";if(signed){$("feed").classList.remove("hidden");$("auth").classList.add("hidden");}else{$("feed").classList.toggle("hidden",mode!=="local");$("auth").classList.remove("hidden");}}
+function authErrorMessage(e){
+  const code=e?.code||"";
+  if(code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found") return "Email ya password match nahi hua. Password check karo, ya Forgot password dabakar reset email mangao.";
+  if(code==="auth/too-many-requests") return "Bahut attempts ho gaye. Thodi der baad try karo ya password reset karo.";
+  if(code==="auth/network-request-failed") return "Internet connection check karo, phir dobara try karo.";
+  if(code==="auth/invalid-email") return "Email address sahi format mein likho.";
+  if(code==="auth/email-already-in-use") return "Is email ka account pehle se hai. Create account nahi, Log in dabao.";
+  if(code==="auth/weak-password") return "Password kam se kam 6 characters ka hona chahiye.";
+  if(code==="auth/operation-not-allowed") return "Firebase Console mein Email/Password sign-in enable nahi hai.";
+  return "Firebase error: "+(e?.message||"Unknown error");
+}
+function renderPosts(items){const root=$("posts");root.innerHTML="";if(!items.length){root.innerHTML='<p class="muted">No posts yet. Be the first to share something.</p>';return;}items.forEach(p=>{const el=document.createElement("article");el.className="post";const name=document.createElement("b");name.textContent=p.email||"VYRO member";const time=document.createElement("div");time.className="muted";time.textContent=p.createdAt?.toDate?p.createdAt.toDate().toLocaleString():"Just now";const body=document.createElement("p");body.textContent=p.text||"";el.append(name,time,body);if(p.mediaURL){const m=p.mediaType?.startsWith("video")?document.createElement("video"):document.createElement("img");m.src=p.mediaURL;if(m.tagName==="VIDEO"){m.controls=true;m.playsInline=true;}else m.alt="Post media";el.append(m);}root.append(el);});}
+function localPosts(){try{return JSON.parse(localStorage.getItem("vyro_local_posts")||"[]")}catch{return []}}
+function startFeed(){if(mode==="local"){renderPosts(localPosts());return;}if(!db)return;if(stopPosts)stopPosts();const q=query(collection(db,"posts"),orderBy("createdAt","desc"));stopPosts=onSnapshot(q,s=>renderPosts(s.docs.map(d=>({id:d.id,...d.data()}))),e=>say("postStatus","Could not load feed: "+e.message,"warn"));}
+$("connectBtn").onclick=async()=>{try{const cfg=JSON.parse($("configInput").value);app=initializeApp(cfg);auth=getAuth(app);db=getFirestore(app);mode="firebase";$("configStatus").textContent="Firebase initialized. Sign in or create an account.";say("authStatus","Firebase connected. Create an account or log in.","ok");onAuthStateChanged(auth,async u=>{user=u;if(u){const userRef=doc(db,"users",u.uid);const snap=await getDoc(userRef);if(!snap.exists())await setDoc(userRef,{email:u.email||"",createdAt:serverTimestamp()},{merge:true});startFeed();}updateUI();});}catch(e){say("authStatus","Firebase setup error: "+e.message,"warn");}};
+$("demoBtn").onclick=()=>{mode="local";user={uid:"local-demo",email:"Local demo"};say("authStatus","Local demo mode enabled. Posts stay on this device only.","ok");updateUI();startFeed();};
+$("signupBtn").onclick=async()=>{if(mode!=="firebase"||!auth){say("authStatus","Connect Firebase first.","warn");return;}try{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){say("authStatus","Email aur password dono bharo.","warn");return;}await createUserWithEmailAndPassword(auth,email,password);say("authStatus","Account created successfully. Welcome to VYRO!","ok");}catch(e){say("authStatus",authErrorMessage(e),"warn");}};
+$("loginBtn").onclick=async()=>{if(mode!=="firebase"||!auth){say("authStatus","Pehle Setup mein Connect Firebase dabao.","warn");return;}const email=$("email").value.trim();const password=$("password").value;if(!email||!password){say("authStatus","Email aur password dono bharo.","warn");return;}try{await signInWithEmailAndPassword(auth,email,password);say("authStatus","Login successful. Welcome to VYRO!","ok");}catch(e){say("authStatus",authErrorMessage(e),"warn");}};
+$("resetBtn").onclick=async()=>{if(mode!=="firebase"||!auth){say("authStatus","Pehle Setup mein Connect Firebase dabao.","warn");return;}const email=$("email").value.trim();if(!email){say("authStatus","Pehle email address bharo, phir reset dabao.","warn");return;}try{await sendPasswordResetEmail(auth,email);say("authStatus","Password reset email bhej diya. Gmail Inbox/Spam check karo; link se naya password set karke yahan Log in karo.","ok");}catch(e){say("authStatus",authErrorMessage(e),"warn");}};
+$("logoutBtn").onclick=async()=>{if(mode==="firebase"&&auth)await signOut(auth);user=null;if(stopPosts)stopPosts();if(stopChat)stopChat();updateUI();say("authStatus","Logged out.","ok");};
+$("publishBtn").onclick=async()=>{const text=$("postText").value.trim(),file=$("postMedia").files[0];if(!text&&!file){say("postStatus","Add text or choose a photo/video first.","warn");return;}try{if(mode==="local"){let mediaURL="";if(file)mediaURL=URL.createObjectURL(file);const arr=localPosts();arr.unshift({email:"Local demo",text,mediaURL,mediaType:file?.type||"",createdAt:null});localStorage.setItem("vyro_local_posts",JSON.stringify(arr));renderPosts(arr);say("postStatus","Saved on this device only.","ok");}else{if(!user||!db){say("postStatus","Sign in to publish online.","warn");return;}let mediaURL="",mediaType="";if(file){throw new Error("Cloud photo/video upload is not enabled yet. For now, publish a text-only post; media uploads need an enabled storage service.");}await addDoc(collection(db,"posts"),{uid:user.uid,email:user.email||"",text,mediaURL,mediaType,createdAt:serverTimestamp()});say("postStatus","Post published to Firestore.","ok");} $("postText").value="";$("postMedia").value="";}catch(e){say("postStatus","Publish failed: "+e.message,"warn");}};
+$("recipient").onchange=()=>loadChat();
+function loadChat(){if(stopChat)stopChat();if(mode!=="firebase"||!user){say("chatStatus","Online chat needs Firebase sign-in.","warn");return;}const other=$("recipient").value.trim();if(!other){say("chatStatus","Enter your friend's UID.","warn");return;}const ids=[user.uid,other].sort(),chatId=ids.join("_");const q=query(collection(db,"chats",chatId,"messages"),orderBy("createdAt","asc"));stopChat=onSnapshot(q,s=>{const box=$("messages");box.innerHTML="";s.forEach(d=>{const m=d.data(),b=document.createElement("div");b.className="bubble"+(m.uid===user.uid?" mine":"");b.textContent=m.text;box.append(b);});box.scrollTop=box.scrollHeight;},e=>say("chatStatus","Chat read error: "+e.message,"warn"));say("chatStatus","Conversation connected. Rules must permit both participants.","ok");}
+$("sendBtn").onclick=async()=>{const other=$("recipient").value.trim(),msg=$("messageInput").value.trim();if(!msg)return;if(mode!=="firebase"||!user||!other){say("chatStatus","Connect Firebase, sign in, and enter a friend's UID.","warn");return;}try{const chatId=[user.uid,other].sort().join("_");await addDoc(collection(db,"chats",chatId,"messages"),{uid:user.uid,text:msg,createdAt:serverTimestamp()});$("messageInput").value="";}catch(e){say("chatStatus","Message failed: "+e.message,"warn");}};
+updateUI();
+</script>
+</body>
+</html>
